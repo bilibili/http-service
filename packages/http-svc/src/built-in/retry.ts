@@ -10,16 +10,9 @@ import { createError, getBuiltInMiddlewareName } from '../shared'
  * @returns
  */
 
-/**
- * 重试中间件
- * @param ctx
- * @param next
- * @returns
- */
-
 export const retry: IMiddlewareHandler<IRetryPayload> = async (ctx, next, config) => {
   const requestFn = ctx.request?.function
-  const { times, condition, onRetry } = config?.payload || { times: 0 }
+  const { times, condition, onRetry, enhanceError } = config?.payload || { times: 0 }
   // 是否已经重试完毕（次数用尽）
   const isDone = () => {
     return !times || ctx.retry === times
@@ -27,10 +20,18 @@ export const retry: IMiddlewareHandler<IRetryPayload> = async (ctx, next, config
   // 进行重试的方法
   const doRetry = async (extra?: any) => {
     if (!requestFn) {
-      throw createError(ctx, 'Missing request function')
+      const err = createError(ctx, 'Missing request function')
+      if (enhanceError) {
+        throw enhanceError(err, ctx.response)
+      }
+      throw err
     }
     if (isDone() && !config?.payload?.runtimeShortCircuit) {
-      throw createError(ctx)
+      const err = createError(ctx)
+      if (enhanceError) {
+        throw enhanceError(err, ctx.response)
+      }
+      throw err
     }
     ctx.retry = ctx.retry ? ctx.retry + 1 : 1
 
@@ -44,7 +45,11 @@ export const retry: IMiddlewareHandler<IRetryPayload> = async (ctx, next, config
       if (ctx.response) delete ctx.response
       await requestFn(ctx)
     } catch (error: any) {
-      throw createError(ctx, error.message)
+      const err = createError(ctx, error)
+      if (enhanceError) {
+        throw enhanceError(err, ctx.response)
+      }
+      throw err
     }
   }
   try {
@@ -52,7 +57,11 @@ export const retry: IMiddlewareHandler<IRetryPayload> = async (ctx, next, config
   } catch (error: any) {
     // 请求本身的错误
     if (isDone()) {
-      throw createError(ctx, error?.message)
+      const err = createError(ctx, error)
+      if (enhanceError) {
+        throw enhanceError(err, ctx.response)
+      }
+      throw err
     }
     await doRetry()
     return

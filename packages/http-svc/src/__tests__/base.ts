@@ -1,6 +1,6 @@
 import { HttpSvcMiddleware } from '@http-svc/middleware'
 import { getBuiltInMiddlewareName } from '../shared'
-import type { IHttpSvcContext } from 'types/exports'
+import type { IMiddlewareHandler } from 'types/exports'
 import 'cross-fetch/dist/node-polyfill'
 
 /**
@@ -8,7 +8,7 @@ import 'cross-fetch/dist/node-polyfill'
  */
 // 测试用的fetch
 export class HttpSvcTestFetch extends HttpSvcMiddleware {
-  handler = async (ctx, next, config) => {
+  handler: IMiddlewareHandler = async (ctx, next, config) => {
     if (ctx.response) {
       return await next()
     }
@@ -26,7 +26,7 @@ export class HttpSvcTestFetch extends HttpSvcMiddleware {
 
 // 测试错误时的fetch
 export class HttpSvcTestErrorFetch extends HttpSvcMiddleware {
-  handler = async (ctx, next) => {
+  handler: IMiddlewareHandler = async (ctx, next) => {
     if (ctx.retry === this.successTimes) {
       ctx.response = new Response(JSON.stringify({ code: 0 }), {
         status: 200,
@@ -67,7 +67,7 @@ function time(seconds: number, signal: AbortSignal) {
 
 // 测试超时用的fetch
 export class HttpSvcTestTimeoutFetch extends HttpSvcMiddleware {
-  handler = async (ctx: IHttpSvcContext, next) => {
+  handler: IMiddlewareHandler = async (ctx, next) => {
     await time(this.seconds, ctx.abortController!.signal)
     ctx.response = new Response(JSON.stringify(this.body), {
       status: 200,

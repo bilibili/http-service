@@ -1,29 +1,71 @@
 import { BuiltInMiddleware, BuiltInMiddlewareName, IHttpSvcContext } from 'types/exports'
 
 export const getBuiltInMiddlewareName = (name: BuiltInMiddleware): BuiltInMiddlewareName => `BUILT_IN_${name}`
-
-export const createError = (ctx: IHttpSvcContext, message?: string): Error => {
-  const error = new Error(message || `Request Error: ${ctx.response?.status || 'unknow status'}`) as any
-  error.config = ctx.request
-  if (ctx.response) {
-    error.response = ctx.response
-    if (!ctx.response.ok) {
-      error.code = ctx.response.status
-    }
-  }
-  return error
-}
-
 export const isMiddleware = (middleware: any) => {
   if ((middleware as any).name && (middleware as any).handler) return true
   return false
 }
+interface IHttpSvcError extends Error {
+  config?: IHttpSvcContext['config']
+  response?: IHttpSvcContext['response']
+  status?: number
+  [key: string]: any
+}
 
+export const createDefaultError = (ctx: IHttpSvcContext, message?: string): IHttpSvcError => {
+  const status = ctx.response?.status
+  const def = 'Request Error'
+  let msg = ''
+  if (message) {
+    msg = message
+  } else if (typeof status === 'number') {
+    msg = `${def}: ${status}`
+  } else {
+    msg = def
+  }
+  return new Error(msg) as IHttpSvcError
+}
+
+/**
+ * 创建error
+ * e 可以是 Error | string | 或者对象上可访问message属性的对象
+ */
+export const createError = (ctx: IHttpSvcContext, e?: any): IHttpSvcError => {
+  let error: IHttpSvcError
+  if (typeof e === 'undefined') {
+    error = createDefaultError(ctx)
+  } else {
+    if (e instanceof Error) {
+      error = e as IHttpSvcError
+    } else {
+      error = createDefaultError(ctx, typeof e === 'string' ? e : e?.message)
+    }
+  }
+  const status = ctx.response?.status
+  if (ctx.request) {
+    error.config = {
+      url: ctx.request.url!,
+      method: ctx.request.method!,
+      params: ctx.request.params!,
+      data: ctx.request.data!,
+      headers: ctx.request.headers!,
+    }
+  } else {
+    error.config = ctx.config
+  }
+  if (ctx.response) {
+    error.response = ctx.response
+    if (!ctx.response.ok && status) {
+      error.status = status
+    }
+  }
+  return error
+}
 export const isNode: boolean = typeof window === 'undefined'
 export const isArray = (val: any) => toString.call(val) === '[object Array]'
 export const isObject = (val: any) => val !== null && typeof val === 'object'
-export const isRecordObj = (obj) => Object.prototype.toString.call(obj) === '[object Object]'
-export const isFormData = (val) => typeof FormData !== 'undefined' && val instanceof FormData
+export const isRecordObj = (obj: any) => Object.prototype.toString.call(obj) === '[object Object]'
+export const isFormData = (val: any) => typeof FormData !== 'undefined' && val instanceof FormData
 export const isFunc = (val: any) => val !== null && typeof val === 'function'
 export const isDate = (val: any) => toString.call(val) === '[object Date]'
 
@@ -80,7 +122,7 @@ export const parseUrl = (url: string): { url: string; params?: Record<string, st
   if (s) {
     const searchParams = s.split('&')
     if (searchParams.length) {
-      const params = {}
+      const params: Record<string, string> = {}
       for (const searchParam of searchParams) {
         const [key, value] = searchParam.split('=')
         if (key && typeof value !== 'undefined') {
@@ -98,7 +140,7 @@ export const parseUrl = (url: string): { url: string; params?: Record<string, st
   }
 }
 
-export const formatString = (input) => {
+export const formatString = (input: string) => {
   let afterFormat = ''
   for (let i = 0; i < input.length; i++) {
     afterFormat += String.fromCharCode(input.charCodeAt(i) - 1)

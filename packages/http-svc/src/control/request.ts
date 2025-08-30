@@ -45,7 +45,7 @@ export class RequestControl extends HttpSvcControl {
    * @param middleware 中间件上下文
    * @returns 请求上下文
    */
-  private createContext(config: IFetchConfig, middleware: IMiddlewareContext = {}, requestFn): IHttpSvcContext {
+  private createContext(config: IFetchConfig, middleware: IMiddlewareContext = {}, requestFn?: IRequestFunction): IHttpSvcContext {
     const { url, method } = config
     const ctx: IHttpSvcContext = {
       // 初始的config
@@ -58,7 +58,7 @@ export class RequestControl extends HttpSvcControl {
       request: {
         url,
         method: (method || 'get').toUpperCase() as FetchMethod,
-        function: requestFn
+        function: requestFn || (() => Promise.resolve())
       }
     }
     return ctx

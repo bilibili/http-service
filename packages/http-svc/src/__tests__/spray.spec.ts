@@ -17,7 +17,7 @@ test('测试spray中间件 对request添加params', async () => {
         return await next()
       })
     )
-    .request({ url: '//test', method: 'get' })
+    .request({ url: '/test', method: 'get' })
   expect(config.request.params).toEqual(testParams)
   expect(config.request.url).toContain('test=1')
 })
