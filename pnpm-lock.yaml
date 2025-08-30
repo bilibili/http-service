@@ -96,6 +96,9 @@ importers:
       '@babel/plugin-transform-runtime':
         specifier: ^7.24.3
         version: 7.28.3(@babel/core@7.28.3)
+      '@babel/preset-env':
+        specifier: ^7.28.3
+        version: 7.28.3(@babel/core@7.28.3)
       '@rollup/plugin-babel':
         specifier: ^6.0.3
         version: 6.0.4(@babel/core@7.28.3)(@types/babel__core@7.20.5)(rollup@4.49.0)
