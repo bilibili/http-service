@@ -8,24 +8,28 @@ if (typeof fetch === 'object' && fetch.default) {
   nodeFetch = fetch.default
 }
 
-// 降级timeout处理
+// 兼容性timeout处理，保持原有逻辑但改进实现
 function doTimeout<T = unknown>(promise: Promise<T>, timeout: number): Promise<T> {
   return new Promise((resolve, reject) => {
-    let flag = false
-    setTimeout(() => {
-      if (flag) return
-      flag = true
+    let isSettled = false
+
+    const timeoutId = setTimeout(() => {
+      if (isSettled) return
+      isSettled = true
       reject(new Error('The request is aborted by user.'))
     }, timeout)
+
     promise
       .then((res) => {
-        if (flag) return
-        flag = true
+        if (isSettled) return
+        isSettled = true
+        clearTimeout(timeoutId)
         resolve(res)
       })
       .catch((err) => {
-        if (flag) return
-        flag = true
+        if (isSettled) return
+        isSettled = true
+        clearTimeout(timeoutId)
         reject(err)
       })
   })
