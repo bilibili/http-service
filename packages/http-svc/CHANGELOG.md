@@ -32,6 +32,7 @@
 ### Added
 
 - 新增 `paramsSerializer` 功能支持自定义参数序列化
+  - 该功能基于`qs`，自本版本开始，`qs` 作为 `peerDependencies`
   - 支持自定义函数进行参数序列化
   - 支持配置选项：`encode`、`arrayFormat`（brackets/indices/repeat/comma）
   - 同时适用于 URL 查询参数和表单数据序列化
