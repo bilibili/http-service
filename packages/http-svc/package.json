@@ -1,6 +1,6 @@
 {
   "name": "http-svc",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A HTTP request service for browser and node.js",
   "private": false,
   "main": "dist/index.legacy.js",
@@ -44,7 +44,8 @@
     "prebuild": "pnpm test"
   },
   "peerDependencies": {
-    "@http-svc/middleware": "workspace:^1.0.0"
+    "@http-svc/middleware": "workspace:^1.0.0",
+    "qs": "^6.11.2"
   },
   "dependencies": {
     "@http-svc/middleware": "workspace:^1.0.0"
@@ -56,6 +57,7 @@
     "@rollup/plugin-typescript": "^11.1.0",
     "@types/crypto-js": "^4.1.1",
     "@types/jest": "^29.5.2",
+    "@types/qs": "^6.9.8",
     "@typescript-eslint/eslint-plugin": "^5.59.8",
     "cross-fetch": "^4.0.0",
     "jest": "^29.5.0",

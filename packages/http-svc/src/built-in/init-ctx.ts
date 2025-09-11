@@ -1,13 +1,13 @@
 import { IMiddlewareHandler, BuiltInMiddlewareName } from 'types/exports'
 import { HttpSvcMiddleware } from '@http-svc/middleware'
-import { getBuiltInMiddlewareName, parseUrl } from '../shared'
+import { getBuiltInMiddlewareName, parseURL } from '../shared'
 
 const initCtx: IMiddlewareHandler = async function (ctx, next) {
   if (!ctx.request) return next()
   const { baseURL, headers, params, data, credentials = 'include' } = ctx.config
   let url = ctx.config.url
 
-  const { url: originUrl, params: originParams } = parseUrl(url)
+  const { url: originUrl, params: originParams } = parseURL(url)
   // 初始化url 和params
   if (originParams) {
     url = ctx.request.url = originUrl

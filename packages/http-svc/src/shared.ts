@@ -1,4 +1,5 @@
 import { BuiltInMiddleware, BuiltInMiddlewareName, IHttpSvcContext } from 'types/exports'
+import qs, { IStringifyOptions } from 'qs'
 
 export const getBuiltInMiddlewareName = (name: BuiltInMiddleware): BuiltInMiddlewareName => `BUILT_IN_${name}`
 export const isMiddleware = (middleware: any) => {
@@ -48,7 +49,7 @@ export const createError = (ctx: IHttpSvcContext, e?: any): IHttpSvcError => {
       method: ctx.request.method!,
       params: ctx.request.params!,
       data: ctx.request.data!,
-      headers: ctx.request.headers!,
+      headers: ctx.request.headers!
     }
   } else {
     error.config = ctx.config
@@ -66,44 +67,40 @@ export const isArray = (val: any) => toString.call(val) === '[object Array]'
 export const isObject = (val: any) => val !== null && typeof val === 'object'
 export const isRecordObj = (obj: any) => Object.prototype.toString.call(obj) === '[object Object]'
 export const isFormData = (val: any) => typeof FormData !== 'undefined' && val instanceof FormData
-export const isFunc = (val: any) => val !== null && typeof val === 'function'
-export const isDate = (val: any) => toString.call(val) === '[object Date]'
 
-export const encodeParams = (val: string | number | boolean) => {
-  return encodeURIComponent(val)
-    .replace(/%3A/gi, ':')
-    .replace(/%24/g, '$')
-    .replace(/%2C/gi, ',')
-    .replace(/%20/g, '+')
-    .replace(/%5B/gi, '[')
-    .replace(/%5D/gi, ']')
+export const paramsSerializer = (params: Record<string, unknown>, options?: IStringifyOptions) => {
+  return qs.stringify(
+    params,
+    options || {
+      encode: true,
+      arrayFormat: 'brackets'
+    }
+  )
 }
 
-export const buildURL = (url: string, params: { [x: string]: any }): string => {
-  const parts: any = []
+export const buildURL = (
+  url: string,
+  params: { [x: string]: unknown },
+  ps?: ((params: Record<string, unknown>) => string) | IStringifyOptions
+): string => {
+  let serializedParams = ''
 
-  Object.keys(params).forEach((key) => {
-    let val = params[key]
-    if (val === null || typeof val === 'undefined') {
-      return
+  if (Object.keys(params).length === 0) {
+    return url
+  }
+
+  if (typeof ps === 'function') {
+    serializedParams = ps(params)
+  } else {
+    const qsOptions: IStringifyOptions = {
+      encode: true,
+      arrayFormat: 'brackets'
     }
-
-    if (isArray(val)) {
-      key = key + '[]'
-    } else {
-      val = [val]
+    if (ps && typeof ps === 'object') {
+      Object.assign(qsOptions, ps)
     }
-    val.forEach((v: string | number | boolean) => {
-      if (isDate(v)) {
-        v = v.toString()
-      } else if (isObject(v as any)) {
-        v = JSON.stringify(v)
-      }
-      parts.push(encodeParams(key) + '=' + encodeParams(v))
-    })
-  })
-
-  const serializedParams = parts.join('&')
+    serializedParams = paramsSerializer(params, qsOptions)
+  }
 
   if (serializedParams) {
     const hashMarkIndex = url.indexOf('#')
@@ -117,7 +114,7 @@ export const buildURL = (url: string, params: { [x: string]: any }): string => {
   return url
 }
 
-export const parseUrl = (url: string): { url: string; params?: Record<string, string> } => {
+export const parseURL = (url: string): { url: string; params?: Record<string, string> } => {
   const [u, s] = url.split('?')
   if (s) {
     const searchParams = s.split('&')
@@ -150,6 +147,17 @@ export const formatString = (input: string) => {
 
 // 标准的content-type key写法
 const CONTENT_TYPE_KEY = 'Content-Type'
+
+export enum ContentType {
+  JSON = 'application/json',
+  Form = 'application/x-www-form-urlencoded',
+  FormData = 'multipart/form-data'
+}
+
+export const isEqualContentType = (target: string, current?: string) => {
+  if (!current) return false
+  return current.indexOf(target) > -1
+}
 
 // 从headers里取contenttype
 export const getContentType = (headers?: Record<string, string>) => headers?.[CONTENT_TYPE_KEY] || headers?.['content-type'] // 非标准写法
