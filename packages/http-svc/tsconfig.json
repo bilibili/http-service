@@ -7,11 +7,12 @@
     "skipLibCheck": true,
     "outDir": "lib",
     "baseUrl": ".",
-    "paths": {
-      "types/*": ["types/*"]
-    },
-    "noImplicitAny": false,
+    "noImplicitAny": true,
     "moduleResolution": "node",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true
   },
-  "include": ["src", "src/__tests__/.spec.ts"]
+  "include": ["src", "types"]
 }

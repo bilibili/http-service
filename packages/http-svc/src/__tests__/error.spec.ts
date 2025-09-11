@@ -12,6 +12,6 @@ test('测试错误抛出', async () => {
       method: 'GET'
     })
   } catch (error: any) {
-    expect(error.code).toEqual(405)
+    expect(error.status).toEqual(405)
   }
 })

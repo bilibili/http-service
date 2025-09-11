@@ -19,13 +19,25 @@ export const fetch: IMiddlewareHandler = async (ctx, next) => {
   const { url, method, headers, credentials } = ctx.request
   const body = ctx.request.data as BodyInit | undefined
 
-  ctx.response = await window.fetch(url, {
-    method,
-    body,
-    headers,
-    credentials,
-    signal: ctx.abortController?.signal
-  })
+  const fetchOptions: RequestInit = {
+    method
+  }
+
+  // 只有当值存在且不为undefined时才添加到fetchOptions中
+  if (headers !== undefined) {
+    fetchOptions.headers = headers
+  }
+  if (credentials !== undefined) {
+    fetchOptions.credentials = credentials
+  }
+  if (body !== undefined) {
+    fetchOptions.body = body
+  }
+  if (ctx.abortController?.signal !== undefined) {
+    fetchOptions.signal = ctx.abortController.signal
+  }
+
+  ctx.response = await window.fetch(url, fetchOptions)
 
   return await next()
 }

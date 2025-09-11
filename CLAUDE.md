@@ -23,10 +23,11 @@ This is a TypeScript monorepo for **HTTP Service** - a unified HTTP request libr
 
 ### Core Package (http-svc)
 
-- `pnpm test` - Run Jest tests
+- `pnpm test` - Run Jest tests (from `/packages/http-svc/`)
 - `pnpm build` - Dual build (modern ES2018+ and legacy ES2015+)
-- `pnpm build:modern` - Modern ES build only
+- `pnpm build:modern` - Modern ES build only  
 - `pnpm build:legacy` - Legacy ES2015 build only
+- Tests run automatically before build (`prebuild` hook)
 
 ### Documentation
 
@@ -77,13 +78,16 @@ Located in `/packages/http-svc/src/built-in/`:
 
 ## Testing
 
-- **Framework**: Jest with ts-jest preset
+- **Framework**: Jest with ts-jest preset  
 - **Location**: `/packages/http-svc/src/__tests__/`
 - **Pattern**: `**/*.spec.ts`
+- **Config**: `packages/http-svc/jest.config.ts`
 - Run tests with `pnpm test` in the http-svc package
+- Run specific test: `pnpm test -- --testNamePattern="test name"`
 
 ## Code Quality
 
-- **ESLint**: TypeScript configuration with Prettier integration
-- **Line Length**: 140 characters maximum
+- **ESLint**: TypeScript configuration with Prettier integration (`.eslintrc.js`)
+- **Line Length**: 140 characters maximum  
 - **Formatting**: Prettier for consistent code style
+- No explicit lint/format scripts - integrated into development workflow

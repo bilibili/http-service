@@ -6,9 +6,10 @@ import { HttpSvcMiddleware } from '@http-svc/middleware';
  * @param next
  * @returns
  */
-interface ICacheStore {
+export interface ICacheStore {
     get: (key: string, extra?: any) => any;
     set: (key: string, value: any, extra?: any) => void;
+    [key: string]: any;
 }
 /**
  * Q：为什么value 只accept 数字和字符串？

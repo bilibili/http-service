@@ -1,5 +1,5 @@
 import { FetchBaseURL, IHttpService, BuiltInMiddleware, BuiltInMiddlewareName, IHttpServiceInit, IHttpSvcMiddleware, IFetchConfig, IAssembleDispatcher, IMiddlewareHandler } from './exports'
-import { HttpSvcCache } from './middlewares/cache'
+import { HttpSvcCache, ICacheStore } from './middlewares/cache'
 import { HttpSvcRetry } from './middlewares/retry'
 import { HttpSvcSprayMiddleware } from './middlewares/spray'
 import { HttpSvcXsrf } from './middlewares/xsrf'
@@ -34,4 +34,7 @@ export {
     HttpSvcRetry,
     HttpSvcSprayMiddleware,
     HttpSvcXsrf
+}
+export {
+    ICacheStore
 }

@@ -25,7 +25,7 @@ el.addEventListener('change', (e: Event) => {
 
 app.appendChild(el)
 
-const testupload = (file) => {
+const testupload = (file: File) => {
   const data = new FormData()
   data.append('file', file)
   http

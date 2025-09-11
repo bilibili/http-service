@@ -83,9 +83,13 @@ export default class HttpService implements IHttpService {
 
   // 创建一个实例
   public create(config?: IHttpServiceInit): IHttpService {
-    return new HttpService({
-      fetch: this.fetch,
+    const initConfig: IHttpServiceInit = {
       ...(config || {})
-    })
+    }
+    // 只有当fetch存在时才添加到配置中
+    if (this.fetch) {
+      initConfig.fetch = this.fetch
+    }
+    return new HttpService(initConfig)
   }
 }

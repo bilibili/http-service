@@ -32,7 +32,7 @@ export interface IFetchHeaders {
  * A: Because the query is only presented as a string in the URL, and we just want to keep it simple.
  */
 export interface IFetchParams {
-  [key: string]: string | number | undefined
+  [key: string]: string | number | undefined | Array<string | number>
 }
 export type IFetchData = BodyInit | Record<string, any>
 /**

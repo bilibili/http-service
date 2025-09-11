@@ -2,8 +2,9 @@
  * ================================================== cache ==================================================
  */
 import { HttpService, BUILT_IN_MIDDLEWARE, HttpSvcCache } from '../'
+import { ICacheStore } from 'types'
 import { HttpSvcTestFetch } from './base'
-const cacheStore = {
+const cacheStore: ICacheStore = {
   state: {},
   get(key) {
     return this.state[key]
@@ -17,7 +18,7 @@ const cacheStore = {
     }
     this.state[key] = value
   },
-  remove(key) {
+  remove(key: string) {
     delete this.state[key]
   }
 }
